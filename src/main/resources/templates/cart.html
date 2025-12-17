@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <title>Shoppers &mdash; Colorlib e-Commerce Template</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Mukta:300,400,700"> 
+    <link rel="stylesheet" href="fonts/icomoon/style.css">
+
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/magnific-popup.css">
+    <link rel="stylesheet" href="css/jquery-ui.css">
+    <link rel="stylesheet" href="css/owl.carousel.min.css">
+    <link rel="stylesheet" href="css/owl.theme.default.min.css">
+
+
+    <link rel="stylesheet" href="css/aos.css">
+
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+      function formatCurrency(amount) {
+        const formatter = new Intl.NumberFormat('vi-VN', {
+          style: 'currency',
+          currency: 'VND',
+          minimumFractionDigits: 0
+        });
+        return formatter.format(amount);
+      }
+    </script>
+    
+  </head>
+  <body>
+  
+  <div class="site-wrap">
+    <header th:replace="layout/header.html"></header>
+
+    <div class="bg-light py-3">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-12 mb-0"><a href="/">Trang Chủ</a> <span class="mx-2 mb-0">/</span> <strong class="text-black">Giỏ Hàng</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="site-section">
+      <div class="container">
+        <div class="row mb-5" th:unless="${emptyCartMessage}">
+          <form class="col-md-12" method="post" th:object="${cart}" id="formUpdate" th:action="@{/update-cart}">
+            <input type="hidden" th:field="*{cart_id}">
+            <input type="hidden" th:field="*{customer}">
+            <div class="site-blocks-table">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th class="product-thumbnail">Hình Ảnh</th>
+                    <th class="product-name">Sản Phẩm</th>
+                    <th class="product-price">Giá</th>
+                    <th class="product-quantity">Số Lượng</th>
+                    <th class="product-quantity">Size</th>
+                    <th class="product-total">Tổng Tiền </th>
+                    <th class="product-remove">Xóa</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="item,itemStat: *{cartDetailList}">
+                    <input type="hidden" th:field="*{cartDetailList[__${itemStat.index}__].cartDetailId.idSize}">
+                    <input type="hidden" th:field="*{cartDetailList[__${itemStat.index}__].cartDetailId.idProduct}">
+                    <input type="hidden" th:field="*{cartDetailList[__${itemStat.index}__].cartDetailId.idCart}">
+                    <input type="hidden" th:field="*{cartDetailList[__${itemStat.index}__].idCart}">
+                    <input type="hidden" th:field="*{cartDetailList[__${itemStat.index}__].idProduct}">
+                    <input type="hidden" th:field="*{cartDetailList[__${itemStat.index}__].idSize}">
+                    <td class="product-thumbnail">
+                      <img th:src="${item.idProduct.image}" alt="Image" class="img-fluid">
+                    </td>
+                    <td class="product-name">
+                      <h2 class="h5 text-black" th:text="${item.idProduct.name}"></h2>
+                    </td>
+                    <td th:text="${#numbers.formatDecimal(item.idProduct.price, 0, 'COMMA', 0, 'POINT')}"></td>
+                    <td>
+                      <div class="input-group mb-3" style="max-width: 120px;">
+                        <div class="input-group-prepend">
+                          <button class="btn btn-outline-primary js-btn-minus" type="button" style="font-size: 0.5rem; padding: 0.25rem 0.5rem;">&minus;</button>
+                        </div>
+                        <input type="text" class="form-control text-center" th:field="*{cartDetailList[__${itemStat.index}__].quantity}" placeholder="" aria-label="Example text with button addon" aria-describedby="button-addon1">
+                        <div class="input-group-append">
+                          <button class="btn btn-outline-primary js-btn-plus" type="button" style="font-size: 0.5rem; padding: 0.25rem 0.5rem;">&plus;</button>
+                        </div>
+                      </div>
+                    <td th:text="${item.idSize.number}"></td>
+                    </td>
+                    <td th:text="${#numbers.formatDecimal(item.idProduct.price * item.quantity, 0, 'COMMA', 0, 'POINT')}"></td>
+                    <td>
+                      <button class="btn btn-primary btn-sm js-delete-item"
+                              th:attr="data-id-product=${item.idProduct.id},data-id-size=${item.idSize.id},data-id-cart=${item.idCart.cart_id}">X</button>
+                    </td>
+
+                  </tr>
+
+                </tbody>
+              </table>
+            </div>
+          </form>
+          <form id="formDelete" method="post" action="/delete-cart-item">
+            <input type="hidden" name="idProduct" id="delete-idProduct">
+            <input type="hidden" name="idSize" id="delete-idSize">
+            <input type="hidden" name="idCart" id="delete-idCart">
+            <button type="submit" style="display: none;"></button>
+          </form>
+
+        </div>
+        <div class="row mb-5" th:if="${emptyCartMessage}">
+          <h4 th:text="${emptyCartMessage}"></h4>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="row mb-5">
+              <div class="col-md-6 mb-3 mb-md-0" th:unless="${emptyCartMessage}">
+                <button type="submit" class="btn btn-primary btn-sm btn-block" form="formUpdate">Cập Nhật Giỏ Hàng</button>
+              </div>
+              <div class="col-md-6">
+                <button class="btn btn-outline-primary btn-sm btn-block" onclick="window.location.href='http://localhost:8080/shop'">Tiếp Tục Mua Hàng</button>
+              </div>
+            </div>
+<!--            <div class="row">-->
+<!--              <div class="col-md-12">-->
+<!--                <label class="text-black h4" for="coupon">Mã Giảm Giá</label>-->
+<!--                <p>Nhập mã giảm giá của bạn.</p>-->
+<!--              </div>-->
+<!--              <div class="col-md-8 mb-3 mb-md-0">-->
+<!--                <input type="text" class="form-control py-3" id="coupon" placeholder="Code">-->
+<!--              </div>-->
+<!--              <div class="col-md-4">-->
+<!--                <button class="btn btn-primary btn-sm">Áp Dụng</button>-->
+<!--              </div>-->
+<!--            </div>-->
+          </div>
+          <div class="col-md-6 pl-5" th:unless="${emptyCartMessage}">
+            <div class="row justify-content-end">
+              <div class="col-md-7">
+                <div class="row">
+                  <div class="col-md-12 text-right border-bottom mb-5">
+                    <h3 class="text-black h4 text-uppercase">Giỏ Hàng</h3>
+                  </div>
+                </div>
+<!--                <div class="row mb-3">-->
+<!--                  <div class="col-md-6">-->
+<!--                    <span class="text-black">Subtotal</span>-->
+<!--                  </div>-->
+<!--                  <div class="col-md-6 text-right">-->
+<!--                    <strong class="text-black">$230.00</strong>-->
+<!--                  </div>-->
+<!--                </div>-->
+                <div class="row mb-5">
+                  <div class="col-md-6">
+                    <span class="text-black">Tổng</span>
+                  </div>
+                  <div class="col-md-6 text-right">
+                    <strong class="text-black" th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')}"></strong>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-12">
+                    <button class="btn btn-primary btn-lg py-3 btn-block" onclick="window.location='checkout'">THANH TOÁN</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer th:replace="layout/footer.html"></footer>
+  </div>
+
+  <script src="js/jquery-3.3.1.min.js"></script>
+  <script src="js/jquery-ui.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap.min.js"></script>
+  <script src="js/owl.carousel.min.js"></script>
+  <script src="js/jquery.magnific-popup.min.js"></script>
+  <script src="js/aos.js"></script>
+
+  <script src="js/main.js"></script>
+  <script>
+      document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.js-delete-item').forEach(function (button) {
+        button.addEventListener('click', function (event) {
+          event.preventDefault(); // Ngăn không cho form gửi theo cách truyền thống
+
+          // Lấy dữ liệu từ thuộc tính data
+          const idProduct = this.getAttribute('data-id-product');
+          const idSize = this.getAttribute('data-id-size');
+          const idCart = this.getAttribute('data-id-cart');
+
+          // Cập nhật giá trị của các trường trong form xóa
+          document.getElementById('delete-idProduct').value = idProduct;
+          document.getElementById('delete-idSize').value = idSize;
+          document.getElementById('delete-idCart').value = idCart;
+
+          // Gửi form xóa
+          document.getElementById('formDelete').submit();
+        });
+      });
+    });
+  </script>
+
+  </body>
+</html>
