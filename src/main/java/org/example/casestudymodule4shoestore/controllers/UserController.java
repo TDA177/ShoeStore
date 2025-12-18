@@ -33,12 +33,9 @@ public class UserController {
         model.addAttribute("navbar", "index");
         List<Product> products = productService.sortProductsByPrice();
         List<Product> pp  = new ArrayList<>();
-        pp.add(products.get(0));
-        pp.add(products.get(1));
-        pp.add(products.get(2));
-        pp.add(products.get(3));
-        pp.add(products.get(4));
-        pp.add(products.get(5));
+        for (int i = 0; i < products.size() && i < 6; i++) {
+            pp.add(products.get(i));
+        }
         model.addAttribute("products", pp );
         return "index";
     }
